@@ -259,7 +259,7 @@ namespace airlib
         Pose pose;
         float fov;
         ProjectionMatrix proj_mat;
-
+        
         CameraInfo()
         {
         }

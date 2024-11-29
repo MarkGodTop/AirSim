@@ -516,33 +516,38 @@ namespace airlib
          *  使用者上传数据至UE5端
          */
         pimpl_->server.bind("simUpdateLocalPositionData",[&](const std::string& vehicle_name,const float locX, const float locY,
-            const float locZ,const int64_t timeStamp,const int opFlag) -> void {
-            return getVehicleSimApi(vehicle_name)->updateLocalPositionData(locX,locY,locZ,timeStamp,opFlag);  
+            const float locZ,const int64_t timeStamp,const int opFlag,const std::string& pointName) -> void {
+            return getVehicleSimApi(vehicle_name)->updateLocalPositionData(locX,locY,locZ,timeStamp,opFlag,pointName);  
         });
 
         pimpl_->server.bind("simUpdateLocalRotationData",[&](const std::string& vehicle_name,const float quatW, const float quatX,
-            const float quatY, const float quatZ, const int64_t timeStamp) -> void{
-            return getVehicleSimApi(vehicle_name)->updateLocalRotationData(quatW,quatX,quatY,quatZ,timeStamp);
+            const float quatY, const float quatZ, const int64_t timeStamp,const std::string& pointName) -> void{
+            return getVehicleSimApi(vehicle_name)->updateLocalRotationData(quatW,quatX,quatY,quatZ,timeStamp,pointName);
         });
 
-        pimpl_->server.bind("simUpdateLocalDefaultVelocityData",[&](const std::string& vehicle_name,const float velocity)->void
+        pimpl_->server.bind("simUpdateLocalDefaultVelocityData",[&](const std::string& vehicle_name,const float velocity,const std::string& pointName)->void
         {
-            return getVehicleSimApi(vehicle_name)->updateLocalDefaultVelocityData(velocity);   
+            return getVehicleSimApi(vehicle_name)->updateLocalDefaultVelocityData(velocity,pointName);   
         });
 
-        pimpl_->server.bind("simUpdateLocalDetectTargetNumData",[&](const std::string& vehicle_name,const std::string& jsonData)->void
+        pimpl_->server.bind("simUpdateLocalDetectTargetNumData",[&](const std::string& vehicle_name,const std::string& jsonData,const std::string& pointName)->void
         {
-           return getVehicleSimApi(vehicle_name)->updateLocalDetectTargetNumData(jsonData); 
+           return getVehicleSimApi(vehicle_name)->updateLocalDetectTargetNumData(jsonData,pointName); 
         });
 
-        pimpl_->server.bind("simUpdateLocalTargetDistanceData",[&](const std::string& vehicle_name,const float targetDistance,const float targetPosX,const float targetPosY,const float targetPosZ,const int targetType,const bool bIsDynamic)->void
+        pimpl_->server.bind("simUpdateLocalTargetDistanceData",[&](const std::string& vehicle_name,const float targetDistance,const float targetPosX,const float targetPosY,const float targetPosZ,const int targetType,const bool bIsDynamic,const std::string& pointName)->void
         {
-            return getVehicleSimApi(vehicle_name)->updateLocalTargetDistanceData(targetDistance,targetPosX,targetPosY,targetPosZ,targetType,bIsDynamic);
+            return getVehicleSimApi(vehicle_name)->updateLocalTargetDistanceData(targetDistance,targetPosX,targetPosY,targetPosZ,targetType,bIsDynamic,pointName);
         });
 
-        pimpl_->server.bind("simUpdateLocalDetectTargetPreData",[&](const std::string& vehicle_name,const float targetPosX,const float targetPosY,const float targetPosZ,const int targetType)->void
+        pimpl_->server.bind("simUpdateLocalDetectTargetPreData",[&](const std::string& vehicle_name,const float targetPosX,const float targetPosY,const float targetPosZ,const int targetType,const std::string& pointName)->void
         {
-            return getVehicleSimApi(vehicle_name)->updateLocalDetectTargetPreData(targetPosX,targetPosY,targetPosZ,targetType);   
+            return getVehicleSimApi(vehicle_name)->updateLocalDetectTargetPreData(targetPosX,targetPosY,targetPosZ,targetType,pointName);   
+        });
+
+        pimpl_->server.bind("simUpdateLocalCheckNaviData",[&](const std::string& vehicle_name,const bool bIsInNoiseAreaByRos,const std::string& pointName)->void
+        {
+            return getVehicleSimApi(vehicle_name)->updateLocalCheckNaviData(bIsInNoiseAreaByRos,pointName);   
         });
         
         //攻击接口

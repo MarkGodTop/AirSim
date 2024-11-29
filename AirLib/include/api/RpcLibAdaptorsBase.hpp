@@ -91,7 +91,7 @@ namespace airlib_rpclib
             msr::airlib::TTimePoint time_stamp = 0;
             std::string object_name;
             int object_id = -1;
-
+            
             MSGPACK_DEFINE_MAP(has_collided, penetration_depth, time_stamp, normal, impact_point, position, object_name, object_id);
 
             CollisionInfo()
