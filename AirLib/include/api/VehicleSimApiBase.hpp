@@ -52,7 +52,7 @@ namespace airlib
         virtual bool testLineOfSightToPoint(const GeoPoint& point) const = 0;
 
         virtual Pose getPose() const = 0;
-        virtual void setPose(const Pose& pose, bool ignore_collision) = 0;
+        virtual void setPose(const Pose& pose, bool ignore_collision, bool bWithOffset) = 0;
         virtual const Kinematics::State* getGroundTruthKinematics() const = 0;
         virtual void setKinematics(const Kinematics::State& state, bool ignore_collision) = 0;
         virtual const msr::airlib::Environment* getGroundTruthEnvironment() const = 0;
@@ -66,10 +66,7 @@ namespace airlib
         virtual void toggleTrace() = 0;
         virtual void setTraceLine(const std::vector<float>& color_rgba, float thickness) = 0;
         
-        /*  指标python接口
-         *  使用者通过该接口发送测算数据
-         *  UE5端收集数据并将真实数据一起发送至服务器端
-         */
+        /*  Custom RPC APIs */
         virtual void updateLocalPositionData(const float locX, const float locY, const float locZ, const int64_t timeStamp, const int opFlag, const std::string pointName) = 0;
         virtual void updateLocalRotationData(const float quatW, const float quatX, const float quatY, const float quatZ, const int64_t timeStamp, const std::string pointName) = 0;
         virtual void updateLocalDefaultVelocityData(const float velocity, const std::string pointName) = 0;
@@ -78,8 +75,15 @@ namespace airlib
         virtual void updateLocalDetectTargetPreData(const float targetPosX, const float targetPosY, const float targetPosZ, const int targetType, const std::string pointName) = 0;
         virtual void updateLocalCheckNaviData(const bool bIsInNoiseAreaByRos, const std::string pointName) = 0;
         
-        //攻击接口
+        virtual void uploadCustomData(const std::string dataStr) = 0;
+        
         virtual void fireNavMissile(const float targetLocX,const float targetLocY,const float targetLocZ,const bool bIsRemoteAttack) = 0;
+        
+        virtual void updateReplayState(bool bReplaying) = 0;
+        virtual bool isReplaying() const = 0;
+        /*  Custom RPC APIs  End*/
+        
+        bool bReplaying_ = false;
         
         //use pointer here because of derived classes for VehicleSetting
         const AirSimSettings::VehicleSetting* getVehicleSetting() const

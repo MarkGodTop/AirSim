@@ -91,7 +91,7 @@ namespace airlib_rpclib
             msr::airlib::TTimePoint time_stamp = 0;
             std::string object_name;
             int object_id = -1;
-            
+
             MSGPACK_DEFINE_MAP(has_collided, penetration_depth, time_stamp, normal, impact_point, position, object_name, object_id);
 
             CollisionInfo()
@@ -365,6 +365,70 @@ namespace airlib_rpclib
             }
         };
 
+        /** D435 Camera */
+        struct RosCameraInfo
+        {
+            int width = 0;
+            int height = 0;
+            float K[9];     // 内参矩阵 3x3
+            float D[5];     // 畸变系数
+            float R[9];     // 旋转矩阵 3x3
+            float P[12];    // 投影矩阵 3x4
+            std::string distortion_model;
+
+            MSGPACK_DEFINE_MAP(width, height, K, D, R, P);
+
+            RosCameraInfo(){}
+
+            RosCameraInfo(const msr::airlib::ROSCameraInfo& s)
+            {
+                width = s.width;
+                height = s.height;
+                for (auto i = 0; i < 9; ++i)
+                {
+                    K[i] = s.K[i];
+                }
+                for (auto j = 0; j < 5; ++j)
+                {
+                    D[j] = s.D[j];
+                }
+                for (auto k = 0; k < 9; ++k)
+                {
+                    R[k] = s.R[k];
+                }
+                for (auto l = 0; l < 12; ++l)
+                {
+                    P[l] = s.P[l];
+                }
+            }
+
+            msr::airlib::ROSCameraInfo to() const
+            {
+                msr::airlib::ROSCameraInfo s;
+                s.width = width;
+                s.height = height;
+                for (auto i = 0; i < 9; ++i)
+                {
+                    s.K[i] = K[i];
+                }
+                for (auto j = 0; j < 5; ++j)
+                {
+                    s.D[j] = D[j];
+                }
+                for (auto k = 0; k < 9; ++k)
+                {
+                    s.R[k] = R[k];
+                }
+                for (auto l = 0; l < 12; ++l)
+                {
+                    s.P[l] = P[l];
+                }
+                return s;
+            }
+            
+        };
+        /** D435 Camera End */
+        
         struct CameraInfo
         {
             Pose pose;

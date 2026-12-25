@@ -491,22 +491,30 @@ msr::airlib::Pose AirsimROSWrapper::get_airlib_pose(const float& x, const float&
 // void AirsimROSWrapper::vel_cmd_body_frame_cb(const airsim_ros_pkgs::VelCmd& msg, const std::string& vehicle_name)
 void AirsimROSWrapper::vel_cmd_body_frame_cb(const airsim_ros_pkgs::VelCmd::ConstPtr& msg, const std::string& vehicle_name)
 {
-    std::lock_guard<std::mutex> guard(drone_control_mutex_);
-
-    auto drone = static_cast<MultiRotorROS*>(vehicle_name_ptr_map_[vehicle_name].get());
-
+    // 在锁外进行计算
     double roll, pitch, yaw;
-    tf2::Matrix3x3(get_tf2_quat(drone->curr_drone_state.kinematics_estimated.pose.orientation)).getRPY(roll, pitch, yaw); // ros uses xyzw
-
-    // todo do actual body frame?
-    drone->vel_cmd.x = (msg->twist.linear.x * cos(yaw)) - (msg->twist.linear.y * sin(yaw)); //body frame assuming zero pitch roll
-    drone->vel_cmd.y = (msg->twist.linear.x * sin(yaw)) + (msg->twist.linear.y * cos(yaw)); //body frame
-    drone->vel_cmd.z = msg->twist.linear.z;
-    drone->vel_cmd.drivetrain = msr::airlib::DrivetrainType::MaxDegreeOfFreedom;
-    drone->vel_cmd.yaw_mode.is_rate = true;
-    // airsim uses degrees
-    drone->vel_cmd.yaw_mode.yaw_or_rate = math_common::rad2deg(msg->twist.angular.z);
-    drone->has_vel_cmd = true;
+    {
+        std::lock_guard<std::mutex> guard(drone_control_mutex_);
+        auto drone = static_cast<MultiRotorROS*>(vehicle_name_ptr_map_[vehicle_name].get());
+        tf2::Matrix3x3(get_tf2_quat(drone->curr_drone_state.kinematics_estimated.pose.orientation)).getRPY(roll, pitch, yaw);
+    }
+    
+    // 锁外进行复杂计算
+    double vel_x = (msg->twist.linear.x * cos(yaw)) - (msg->twist.linear.y * sin(yaw));
+    double vel_y = (msg->twist.linear.x * sin(yaw)) + (msg->twist.linear.y * cos(yaw));
+    
+    // 只保护实际的数据更新
+    {
+        std::lock_guard<std::mutex> guard(drone_control_mutex_);
+        auto drone = static_cast<MultiRotorROS*>(vehicle_name_ptr_map_[vehicle_name].get());
+        drone->vel_cmd.x = vel_x;
+        drone->vel_cmd.y = vel_y;
+        drone->vel_cmd.z = msg->twist.linear.z;
+        drone->vel_cmd.drivetrain = msr::airlib::DrivetrainType::MaxDegreeOfFreedom;
+        drone->vel_cmd.yaw_mode.is_rate = true;
+        drone->vel_cmd.yaw_mode.yaw_or_rate = math_common::rad2deg(msg->twist.angular.z);
+        drone->has_vel_cmd = true;
+    }
 }
 
 void AirsimROSWrapper::vel_cmd_group_body_frame_cb(const airsim_ros_pkgs::VelCmdGroup& msg)
@@ -701,7 +709,6 @@ nav_msgs::Odometry AirsimROSWrapper::get_odom_msg_from_car_state(const msr::airl
         std::swap(odom_msg.twist.twist.angular.x, odom_msg.twist.twist.angular.y);
         odom_msg.twist.twist.angular.z = -odom_msg.twist.twist.angular.z;
     }
-
     return odom_msg;
 }
 
@@ -1451,7 +1458,7 @@ sensor_msgs::ImagePtr AirsimROSWrapper::get_img_msg_from_response(const ImageRes
 }
 
 sensor_msgs::ImagePtr AirsimROSWrapper::get_depth_img_msg_from_response(const ImageResponse& img_response,
-                                                                        const ros::Time curr_ros_time,
+                                                                  const ros::Time curr_ros_time,
                                                                         const std::string frame_id)
 {
     // todo using img_response.image_data_float direclty as done get_img_msg_from_response() throws an error,

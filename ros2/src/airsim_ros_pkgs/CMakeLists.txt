@@ -22,7 +22,7 @@ find_package(rosidl_typesupport_cpp REQUIRED)
 find_package(rosidl_default_runtime REQUIRED)
 find_package(airsim_interfaces REQUIRED)
 find_package(OpenCV REQUIRED)
-
+find_package(Eigen3 REQUIRED)
 set(AIRSIM_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../../)
 
 add_subdirectory("${AIRSIM_ROOT}/cmake/rpclib_wrapper" rpclib_wrapper)
@@ -48,6 +48,7 @@ set(INCLUDE_DIRS include
   ${OpenCV_INCLUDE_DIRS}
   )
 include_directories(${INCLUDE_DIRS})
+include_directories(${EIGEN3_INCLUDE_DIR})
 
 add_library(airsim_settings_parser src/airsim_settings_parser.cpp)
 target_link_libraries(airsim_settings_parser AirLib)
@@ -58,6 +59,10 @@ ament_target_dependencies(pd_position_controller_simple
   rclcpp
   nav_msgs
   geometry_msgs
+  tf2
+  tf2_ros
+  tf2_geometry_msgs
+  std_srvs
   airsim_interfaces
 )
 
@@ -66,12 +71,17 @@ target_link_libraries(airsim_ros ${OpenCV_LIBS} yaml-cpp AirLib airsim_settings_
 ament_target_dependencies(airsim_ros 
   rclcpp
   sensor_msgs
+  std_srvs
   geometry_msgs
   nav_msgs
   image_transport
+  tf2
   tf2_ros
+  tf2_geometry_msgs
+  tf2_sensor_msgs
   cv_bridge
   airsim_interfaces
+  mavros_msgs
 )
 
 add_executable(airsim_node src/airsim_node.cpp)

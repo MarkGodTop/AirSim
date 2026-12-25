@@ -774,7 +774,6 @@ void UAirBlueprintLib::CompressImageArray(int32 width, int32 height, const TArra
         MutableSrcData[Index].R = MutableSrcData[Index].B;
         MutableSrcData[Index].B = TempRed;
     }
-
     FObjectThumbnail TempThumbnail;
     TempThumbnail.SetImageSize(width, height);
     TArray<uint8>& ThumbnailByteArray = TempThumbnail.AccessImageData();

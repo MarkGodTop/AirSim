@@ -236,6 +236,18 @@ __pragma(warning(disable : 4239))
             return pimpl_->client.call("simGetCollisionInfo", vehicle_name).as<RpcLibAdaptorsBase::CollisionInfo>().to();
         }
 
+        ROSCameraInfo RpcLibClientBase::simGetROSCameraInfo(const std::string& camera_name,
+            const std::string& vehicle_name, ImageCaptureBase::ImageType type, bool external) const
+        {
+            return pimpl_->client.call("simGetROSCameraInfo", camera_name, vehicle_name, type, external).as<RpcLibAdaptorsBase::RosCameraInfo>().to();
+        }
+
+        Pose RpcLibClientBase::simGetCameraExtrinsics(const std::string& camera_name, const std::string& vehicle_name,
+            ImageCaptureBase::ImageType source_type, ImageCaptureBase::ImageType target_type, bool external) const
+        {
+            return pimpl_->client.call("simGetCameraExtrinsics",camera_name,vehicle_name, source_type, target_type, external).as<RpcLibAdaptorsBase::Pose>().to();
+        }
+
         //sim only
         Pose RpcLibClientBase::simGetVehiclePose(const std::string& vehicle_name) const
         {
@@ -621,12 +633,10 @@ __pragma(warning(disable : 4239))
             pimpl_->client.call("simUpdateLocalPositionData",vehicle_name,locX,locY,locZ,timeStamp,opFlag,pointName);
         }
 
-        void RpcLibClientBase::simUpdateLocalRotationData(const std::string vehicle_name, float quatW, float quatX,
-            float quatY, float quatZ, int64_t timeStamp, std::string pointName)
+        void RpcLibClientBase::simUpdateLocalRotationData(const std::string vehicle_name, float quatW, float quatX, float quatY, float quatZ, int64_t timeStamp, std::string pointName)
         {
-            pimpl_->client.call("simUpdateLocalRotationData",vehicle_name,quatW,quatX,quatY,quatZ,timeStamp,pointName);
+            pimpl_->client.call("simUpdateLocalRotationData", vehicle_name, quatW, quatX, quatY, quatZ, timeStamp, pointName);
         }
-
         void RpcLibClientBase::simUpdateLocalDefaultVelocityData(const std::string vehicle_name, float velocity, std::string pointName)
         {
             pimpl_->client.call("simUpdateLocalDefaultVelocityData",vehicle_name,velocity,pointName);
@@ -655,6 +665,11 @@ __pragma(warning(disable : 4239))
             pimpl_->client.call("simUpdateLocalCheckNaviData",vehicle_name,bIsInNoiseAreaByRos,pointName);
         }
 
+        void RpcLibClientBase::simUploadCustomData(const std::string vehicle_name, const std::string dataStr)
+        {
+            pimpl_->client.call("simUploadCustomData",vehicle_name,dataStr);
+        }
+        
         void RpcLibClientBase::simFireNavMissile(const std::string vehicle_name, float targetLocX, float targetLocY,
                                                  float targetLocZ, bool bIsRemoteAttack)
         {

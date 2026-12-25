@@ -4,6 +4,7 @@
 #ifndef msr_airlib_GpsSimpleParams_hpp
 #define msr_airlib_GpsSimpleParams_hpp
 
+#include "common/AirSimSettings.hpp"
 #include "common/Common.hpp"
 
 namespace msr
@@ -27,6 +28,8 @@ namespace airlib
         real_T update_frequency = 50; //Hz
         real_T startup_delay = 1; //sec
 
+        bool bEnableAirPressureNoise = true;
+        
         void initializeFromSettings(const AirSimSettings::GpsSetting& settings)
         {
             const auto& json = settings.settings;
@@ -41,6 +44,7 @@ namespace airlib
             update_latency = json.getFloat("UpdateLatency", update_latency);
             update_frequency = json.getFloat("UpdateFrequency", update_frequency);
             startup_delay = json.getFloat("StartupDelay", startup_delay);
+            bEnableAirPressureNoise = json.getBool("EnableAirPressureNoise", bEnableAirPressureNoise);
         }
     };
 }

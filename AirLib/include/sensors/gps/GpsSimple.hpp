@@ -8,6 +8,7 @@
 #include "common/Common.hpp"
 #include "GpsSimpleParams.hpp"
 #include "GpsBase.hpp"
+#include "common/AirSimSettings.hpp"
 #include "common/FirstOrderFilter.hpp"
 #include "common/FrequencyLimiter.hpp"
 #include "common/DelayLine.hpp"

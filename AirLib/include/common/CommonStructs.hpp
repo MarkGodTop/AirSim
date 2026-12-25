@@ -259,7 +259,7 @@ namespace airlib
         Pose pose;
         float fov;
         ProjectionMatrix proj_mat;
-        
+
         CameraInfo()
         {
         }
@@ -270,6 +270,21 @@ namespace airlib
         }
     };
 
+    /** D435 Camera */
+
+    struct ROSCameraInfo
+    {
+        int width = 0;
+        int height = 0;
+        float K[9];     // 内参矩阵 3x3
+        float D[5];     // 畸变系数
+        float R[9];     // 旋转矩阵 3x3
+        float P[12];    // 投影矩阵 3x4
+        std::string distortion_model;
+    };
+    
+    /** D435 Camera End */
+    
     struct Box2D
     {
         Vector2r min;

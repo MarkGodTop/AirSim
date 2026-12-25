@@ -131,7 +131,7 @@ namespace airlib
             //bool is_world_frame = false;
             Rotation rotation = Rotation::nanRotation();
         };
-
+        
         struct CaptureSetting
         {
             //below settings_json are obtained by using Unreal console command (press ~):
@@ -142,7 +142,7 @@ namespace airlib
 
             int image_type = 0;
 
-            unsigned int width = 800, height = 600; //960 X 540(default:256*144)
+            unsigned int width = 256, height = 144; //800 X 600(default:256*144)
             float fov_degrees = Utils::nan<float>(); //90.0f
             int auto_exposure_method = -1; //histogram
             float auto_exposure_speed = Utils::nan<float>(); // 100.0f;
@@ -205,7 +205,7 @@ namespace airlib
             GimbalSetting gimbal;
             CaptureSettingsMap capture_settings;
             NoiseSettingsMap noise_settings;
-
+            
             UnrealEngineSetting ue_setting;
 
             CameraSetting()
@@ -841,6 +841,7 @@ namespace airlib
 
             //vehicle mass
             vehicle_setting->pawn_mass = settings_json.getFloat("EquipmentMass",1.0f);
+            //UE_LOG(LogTemp, Log, TEXT("*** Vehicle_Setting->Pawn_Mass: %f ***"),vehicle_setting->pawn_mass);
             
             //optional settings_json
             vehicle_setting->pawn_path = settings_json.getString("PawnPath", "");
