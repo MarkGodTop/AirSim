@@ -727,6 +727,69 @@ class VehicleClient:
 #TODO : below str() conversion is only needed for legacy reason and should be removed in future
         return CameraInfo.from_msgpack(self.client.call('simGetCameraInfo', str(camera_name), vehicle_name, external))
 
+#     D435Camera APIs
+    def simGetRosCameraInfo(self, camera_name, vehicle_name, image_type, external=False):
+                """
+                Get details about the ROS camera (eg. d435, d435i)
+        
+                Args:
+                    camera_name (str): Name of the camera, for backwards compatibility, ID numbers such as 0,1,etc. can also be used
+                    vehicle_name (str): Vehicle which the camera is associated with
+                    image_type (int): Capture type (            Scene = 0,
+                                                                DepthPlanar = 1,
+                                                                DepthPerspective = 2,
+                                                                DepthVis = 3,
+                                                                DisparityNormalized = 4,
+                                                                Segmentation = 5,
+                                                                SurfaceNormals = 6,
+                                                                Infrared = 7,
+                                                                InfraredLeft = 8,
+                                                                InfraredRight = 9,
+                                                                OpticalFlow = 10,
+                                                                OpticalFlowVis = 11,
+                                                                Count //must be last)
+                    external (bool, optional): Whether the camera is an External Camera
+        
+                Returns:
+                    RosCameraInfo:
+                """
+        return RosCameraInfo.from_msgpack(self,client.call('simGetROSCameraInfo',str(camera_name),vehicle_name,image_type,external))
+        
+    def simGetCameraExtrinsics(self, camera_name, vehicle_name, source_image_type, target_image_type, external=False)
+                    """
+                    Get extrinsics from the source to target
+            
+                    Args:
+                        camera_name (str): Name of the camera, for backwards compatibility, ID numbers such as 0,1,etc. can also be used
+                        vehicle_name (str): Vehicle which the camera is associated with
+                        source_image_type (int): Capture type of source ( Scene = 0,
+                                                         DepthPlanar = 1,
+                                                         DepthPerspective = 2,
+                                                         DepthVis = 3,
+                                                         DisparityNormalized = 4,
+                                                         Segmentation = 5,
+                                                         SurfaceNormals = 6,
+                                                         Infrared = 7,
+                                                         InfraredLeft = 8,
+                                                         InfraredRight = 9,
+                                                         OpticalFlow = 10,
+                                                         OpticalFlowVis = 11,
+                                                         Count //must be last)
+                        target_image_type (int): Capture type of target
+                        external (bool, optional): Whether the camera is an External Camera
+                    Returns:
+                        Pose:此处使用AirSim原有的Pose来表示相机镜头之间的变换矩阵
+                        
+                        T = [ R  t ]
+                            [ 0  1 ]
+    
+                            R 是 3×3 旋转矩阵（从四元数转换而来）
+                            t 是 3×1 平移向量
+                            T 描述了从一个坐标系到另一个坐标系的变换
+                    """
+        return Pose.from_msgpack(self,client.call('simGetCameraExtrinsics',str(camera_name),vehicle_name,source_image_type,target_image_type,external))
+#     D435Camera APIs End
+
     def simGetDistortionParams(self, camera_name, vehicle_name = '', external = False):
         """
         Get camera distortion parameters
@@ -1117,9 +1180,9 @@ class VehicleClient:
         """
         上传目标检测结果
         :param vehicle_name: 
-        :param jsondata: 
+        :param jsondata: eg. "{\"timestamp\":179827389,\"resX\":1920,\"resY\":1080,\"cameraName\":\"Custom_MV_CAMERA_001_03\",\"data\":[{\"ObjType\":1,\"ULPointX\":123,\"ULPointY\":234,\"DRPointX\":321,\"DRPointY\":543},{\"ObjType\":1,\"ULPointX\":123,\"ULPointY\":234,\"DRPointX\":321,\"DRPointY\":543}]}
         :return: 
-        """        
+        """
         self.client.call("simUpdateLocalDetectTargetNumData",vehicle_name,jsondata)
         
     def simUpdateLocalTargetDistanceData(self,vehicle_name,targetDistance,targetPosX,targetPosY,targetPosZ,targetType,bIsDynamic):

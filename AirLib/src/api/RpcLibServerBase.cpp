@@ -246,7 +246,7 @@ namespace airlib
         });
 
         pimpl_->server.bind("simSetVehiclePose", [&](const RpcLibAdaptorsBase::Pose& pose, bool ignore_collision, const std::string& vehicle_name) -> void {
-            getVehicleSimApi(vehicle_name)->setPose(pose.to(), ignore_collision);
+            getVehicleSimApi(vehicle_name)->setPose(pose.to(), ignore_collision,true);
         });
 
         pimpl_->server.bind("simGetVehiclePose", [&](const std::string& vehicle_name) -> RpcLibAdaptorsBase::Pose {
@@ -339,6 +339,21 @@ namespace airlib
             return RpcLibAdaptorsBase::CameraInfo(camera_info);
         });
 
+        /* D435 Camera */
+        pimpl_->server.bind("simGetROSCameraInfo",[&](const std::string& camera_name, const std::string& vehicle_name, ImageCaptureBase::ImageType type, bool external) -> RpcLibAdaptorsBase::RosCameraInfo
+        {
+            const auto& camera_info = getWorldSimApi()->getRosCameraInfo(CameraDetails(camera_name, vehicle_name, external),type);
+            return RpcLibAdaptorsBase::RosCameraInfo(camera_info);
+        });
+
+        pimpl_->server.bind("simGetCameraExtrinsics",[&](const std::string& camera_name, const std::string& vehicle_name, ImageCaptureBase::ImageType source_type, ImageCaptureBase::ImageType target_type, bool external) -> RpcLibAdaptorsBase::Pose
+        {
+            const auto& camera_extrinsics = getWorldSimApi()->getCameraExtrinsics(CameraDetails(camera_name, vehicle_name, external),source_type,target_type);
+            return RpcLibAdaptorsBase::Pose(camera_extrinsics);
+        });
+        
+        /* D435 Camera End */
+        
         pimpl_->server.bind("simSetDistortionParam", [&](const std::string& camera_name, const std::string& param_name, float value, const std::string& vehicle_name, bool external) -> void {
             getWorldSimApi()->setDistortionParam(param_name, value, CameraDetails(camera_name, vehicle_name, external));
         });
@@ -516,34 +531,44 @@ namespace airlib
          *  使用者上传数据至UE5端
          */
         pimpl_->server.bind("simUpdateLocalPositionData",[&](const std::string& vehicle_name,const float locX, const float locY,
-            const float locZ,const int64_t timeStamp,const int opFlag) -> void {
-            return getVehicleSimApi(vehicle_name)->updateLocalPositionData(locX,locY,locZ,timeStamp,opFlag);  
+            const float locZ,const int64_t timeStamp,const int opFlag,const std::string& pointName) -> void {
+            return getVehicleSimApi(vehicle_name)->updateLocalPositionData(locX,locY,locZ,timeStamp,opFlag,pointName);  
         });
 
         pimpl_->server.bind("simUpdateLocalRotationData",[&](const std::string& vehicle_name,const float quatW, const float quatX,
-            const float quatY, const float quatZ, const int64_t timeStamp) -> void{
-            return getVehicleSimApi(vehicle_name)->updateLocalRotationData(quatW,quatX,quatY,quatZ,timeStamp);
+            const float quatY, const float quatZ, const int64_t timeStamp,const std::string& pointName) -> void{
+            return getVehicleSimApi(vehicle_name)->updateLocalRotationData(quatW,quatX,quatY,quatZ,timeStamp,pointName);
         });
 
-        pimpl_->server.bind("simUpdateLocalDefaultVelocityData",[&](const std::string& vehicle_name,const float velocity)->void
+        pimpl_->server.bind("simUpdateLocalDefaultVelocityData",[&](const std::string& vehicle_name,const float velocity,const std::string& pointName)->void
         {
-            return getVehicleSimApi(vehicle_name)->updateLocalDefaultVelocityData(velocity);   
+            return getVehicleSimApi(vehicle_name)->updateLocalDefaultVelocityData(velocity,pointName);   
         });
 
-        pimpl_->server.bind("simUpdateLocalDetectTargetNumData",[&](const std::string& vehicle_name,const std::string& jsonData)->void
+        pimpl_->server.bind("simUpdateLocalDetectTargetNumData",[&](const std::string& vehicle_name,const std::string& jsonData,const std::string& pointName)->void
         {
-           return getVehicleSimApi(vehicle_name)->updateLocalDetectTargetNumData(jsonData); 
+           return getVehicleSimApi(vehicle_name)->updateLocalDetectTargetNumData(jsonData,pointName); 
         });
 
-        pimpl_->server.bind("simUpdateLocalTargetDistanceData",[&](const std::string& vehicle_name,const float targetDistance,const float targetPosX,const float targetPosY,const float targetPosZ,const int targetType,const bool bIsDynamic)->void
+        pimpl_->server.bind("simUpdateLocalTargetDistanceData",[&](const std::string& vehicle_name,const float targetDistance,const float targetPosX,const float targetPosY,const float targetPosZ,const int targetType,const bool bIsDynamic,const std::string& pointName)->void
         {
-            return getVehicleSimApi(vehicle_name)->updateLocalTargetDistanceData(targetDistance,targetPosX,targetPosY,targetPosZ,targetType,bIsDynamic);
+            return getVehicleSimApi(vehicle_name)->updateLocalTargetDistanceData(targetDistance,targetPosX,targetPosY,targetPosZ,targetType,bIsDynamic,pointName);
         });
 
-        pimpl_->server.bind("simUpdateLocalDetectTargetPreData",[&](const std::string& vehicle_name,const float targetPosX,const float targetPosY,const float targetPosZ,const int targetType)->void
+        pimpl_->server.bind("simUpdateLocalDetectTargetPreData",[&](const std::string& vehicle_name,const float targetPosX,const float targetPosY,const float targetPosZ,const int targetType,const std::string& pointName)->void
         {
-            return getVehicleSimApi(vehicle_name)->updateLocalDetectTargetPreData(targetPosX,targetPosY,targetPosZ,targetType);   
+            return getVehicleSimApi(vehicle_name)->updateLocalDetectTargetPreData(targetPosX,targetPosY,targetPosZ,targetType,pointName);   
         });
+
+        pimpl_->server.bind("simUpdateLocalCheckNaviData",[&](const std::string& vehicle_name,const bool bIsInNoiseAreaByRos,const std::string& pointName)->void
+        {
+            return getVehicleSimApi(vehicle_name)->updateLocalCheckNaviData(bIsInNoiseAreaByRos,pointName);   
+        });
+
+        //pimpl_->server.bind("simUploadCustomData",[&](const std::string& vehicle_name,const std::string& dataStr)->void
+        //{
+        //    return getVehicleSimApi(vehicle_name)->uploadCustomData(dataStr);
+        //});
         
         //攻击接口
         pimpl_->server.bind("simFireNavMissile",[&](const std::string& vehicle_name,const float targetLocX,const float targetLocY,const float targetLocZ,const bool bIsRemoteAttack)->void

@@ -4,6 +4,7 @@
 #ifndef msr_airlib_GpsSimpleParams_hpp
 #define msr_airlib_GpsSimpleParams_hpp
 
+#include "common/AirSimSettings.hpp"
 #include "common/Common.hpp"
 
 namespace msr
@@ -13,6 +14,11 @@ namespace airlib
 
     struct GpsSimpleParams
     {
+        /*
+         * eph:standard deviation of horizontal position error (meter)
+         * epv:standard deviation of vertical position error (meter)
+         */
+        
         real_T eph_time_constant = 0.9f, epv_time_constant = 0.9f;
         real_T eph_initial = 100.0f, epv_initial = 100.0f; //initially fully diluted positions
         real_T eph_final = 0.1f, epv_final = 0.1f; // PX4 won't converge GPS sensor fusion until we get to 10% accuracty.
@@ -22,6 +28,8 @@ namespace airlib
         real_T update_frequency = 50; //Hz
         real_T startup_delay = 1; //sec
 
+        bool bEnableAirPressureNoise = true;
+        
         void initializeFromSettings(const AirSimSettings::GpsSetting& settings)
         {
             const auto& json = settings.settings;
@@ -36,6 +44,7 @@ namespace airlib
             update_latency = json.getFloat("UpdateLatency", update_latency);
             update_frequency = json.getFloat("UpdateFrequency", update_frequency);
             startup_delay = json.getFloat("StartupDelay", startup_delay);
+            bEnableAirPressureNoise = json.getBool("EnableAirPressureNoise", bEnableAirPressureNoise);
         }
     };
 }

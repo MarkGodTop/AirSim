@@ -19,15 +19,17 @@ namespace airlib
         enum class ImageType : int
         { //this indexes to array, -1 is special to indicate main camera
             Scene = 0,
-            DepthPlanar,
-            DepthPerspective,
-            DepthVis,
-            DisparityNormalized,
-            Segmentation,
-            SurfaceNormals,
-            Infrared,
-            OpticalFlow,
-            OpticalFlowVis,
+            DepthPlanar = 1,
+            DepthPerspective = 2,
+            DepthVis = 3,
+            DisparityNormalized = 4,
+            Segmentation = 5,
+            SurfaceNormals = 6,
+            Infrared = 7,
+            InfraredLeft = 8,
+            InfraredRight = 9,
+            OpticalFlow = 10,
+            OpticalFlowVis = 11,
             Count //must be last
         };
 

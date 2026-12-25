@@ -105,6 +105,10 @@ namespace airlib
                                                                        const std::string& vehicle_name, bool external) const = 0;
         virtual std::vector<uint8_t> getImage(ImageCaptureBase::ImageType image_type, const CameraDetails& camera_details) const = 0;
 
+        //d435 Camera APIs
+        virtual ROSCameraInfo getRosCameraInfo(const CameraDetails& camera_details,ImageCaptureBase::ImageType image_type) const = 0;
+        virtual Pose getCameraExtrinsics(const CameraDetails& camera_details, ImageCaptureBase::ImageType source_type, ImageCaptureBase::ImageType target_type) const = 0;
+        
         //CinemAirSim
         virtual std::vector<std::string> getPresetLensSettings(const CameraDetails& camera_details) = 0;
         virtual std::string getLensSettings(const CameraDetails& camera_details) = 0;

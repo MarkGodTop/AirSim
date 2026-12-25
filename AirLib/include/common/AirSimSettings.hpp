@@ -131,7 +131,7 @@ namespace airlib
             //bool is_world_frame = false;
             Rotation rotation = Rotation::nanRotation();
         };
-
+        
         struct CaptureSetting
         {
             //below settings_json are obtained by using Unreal console command (press ~):
@@ -142,7 +142,7 @@ namespace airlib
 
             int image_type = 0;
 
-            unsigned int width = 800, height = 600; //960 X 540(default:256*144)
+            unsigned int width = 256, height = 144; //800 X 600(default:256*144)
             float fov_degrees = Utils::nan<float>(); //90.0f
             int auto_exposure_method = -1; //histogram
             float auto_exposure_speed = Utils::nan<float>(); // 100.0f;
@@ -205,7 +205,7 @@ namespace airlib
             GimbalSetting gimbal;
             CaptureSettingsMap capture_settings;
             NoiseSettingsMap noise_settings;
-
+            
             UnrealEngineSetting ue_setting;
 
             CameraSetting()
@@ -269,6 +269,7 @@ namespace airlib
             //optional
             std::string default_vehicle_state;
             std::string pawn_path;
+            float pawn_mass = 1.0f;
             bool allow_api_always = true;
             bool auto_create = true;
             bool enable_collision_passthrough = false;
@@ -494,7 +495,7 @@ namespace airlib
             auto vehicle_setting = std::unique_ptr<VehicleSetting>(new VehicleSetting(vehicle_name, vehicle_type));
             vehicle_setting->position = pose.position;
             vehicle_setting->pawn_path = pawn_path;
-
+            
             vehicle_setting->sensors = sensor_defaults;
 
             VectorMath::toEulerianAngle(pose.orientation, vehicle_setting->rotation.pitch, vehicle_setting->rotation.roll, vehicle_setting->rotation.yaw);
@@ -838,6 +839,10 @@ namespace airlib
             //required settings_json
             vehicle_setting->vehicle_type = vehicle_type;
 
+            //vehicle mass
+            vehicle_setting->pawn_mass = settings_json.getFloat("EquipmentMass",1.0f);
+            //UE_LOG(LogTemp, Log, TEXT("*** Vehicle_Setting->Pawn_Mass: %f ***"),vehicle_setting->pawn_mass);
+            
             //optional settings_json
             vehicle_setting->pawn_path = settings_json.getString("PawnPath", "");
             vehicle_setting->default_vehicle_state = settings_json.getString("DefaultVehicleState", "");
@@ -920,7 +925,7 @@ namespace airlib
                 for (const auto& key : keys) {
                     msr::airlib::Settings child;
                     vehicles_child.getChild(key, child);
-                    vehicles[key] = createVehicleSetting(simmode_name, child, key, sensor_defaults, camera_defaults);
+                    vehicles[key] = createVehicleSetting(simmode_name, child/*settings_json*/, key, sensor_defaults, camera_defaults);
                 }
             }
         }

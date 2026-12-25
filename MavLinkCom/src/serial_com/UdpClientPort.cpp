@@ -182,7 +182,11 @@ public:
         bool retry = false;
 #ifdef _WIN32
         if (hr == WSAECONNRESET) {
-            retry = true;
+            close();
+            retries_++;
+            if(retries_ < max_retries_){
+                return reconnect();
+            }
         }
 #else
         if (hr == ECONNREFUSED || hr == ENOTCONN) {

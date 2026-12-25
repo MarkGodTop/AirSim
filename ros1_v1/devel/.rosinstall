@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /home/ros20/AirSim/ros1_v1/devel/setup.sh
